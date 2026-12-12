@@ -11,8 +11,9 @@ go install github.com/jamessanford/remote-tsdb-clickhouse@latest
 
 ### ClickHouse TLS
 
-`-tls` connects to ClickHouse over TLS, by default without verifying the server certificate.
-Add `-tls.verify` to verify it; turn this on wherever the endpoint has a valid certificate.
+`-tls` connects to ClickHouse over TLS and always verifies the server certificate against the
+system roots, using the host name from `-db`. Point `-db` at a host name the certificate covers,
+not an IP address.
 
 ### Create destination table
 
