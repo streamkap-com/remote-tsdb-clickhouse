@@ -34,16 +34,16 @@ type Config struct {
 	ReadIgnoreLabel string
 	ReadIgnoreHints bool
 	TLS             bool
-	TLSVerify       bool
 
 	Debug bool
 }
 
-// tlsConfig skips certificate verification unless verify is set; skipping is
-// the historical default so existing deployments keep connecting.
-func tlsConfig(verify bool) *tls.Config {
+// tlsConfig is used whenever -tls is set. The server certificate is always
+// verified against the system roots, with the host name taken from the -db
+// address. The image ships ca-certificates for this.
+func tlsConfig() *tls.Config {
 	return &tls.Config{
-		InsecureSkipVerify: !verify,
+		MinVersion: tls.VersionTLS12,
 	}
 }
 
@@ -70,7 +70,7 @@ func NewClickHouseAdapter(config *Config) (*ClickHouseAdapter, error) {
 	if !config.TLS {
 		dbConfig.TLS = nil
 	} else {
-		dbConfig.TLS = tlsConfig(config.TLSVerify)
+		dbConfig.TLS = tlsConfig()
 	}
 
 	db := clickhouse.OpenDB(dbConfig)

@@ -1,12 +1,16 @@
 package clickhouse
 
-import "testing"
+import (
+	"crypto/tls"
+	"testing"
+)
 
-func TestTLSConfigVerification(t *testing.T) {
-	if !tlsConfig(false).InsecureSkipVerify {
-		t.Error("verify off must skip certificate verification (legacy default)")
+func TestTLSConfigVerifiesCertificate(t *testing.T) {
+	c := tlsConfig()
+	if c.InsecureSkipVerify {
+		t.Error("TLS must verify the server certificate")
 	}
-	if tlsConfig(true).InsecureSkipVerify {
-		t.Error("verify on must not skip certificate verification")
+	if c.MinVersion < tls.VersionTLS12 {
+		t.Errorf("MinVersion = %#x, want at least TLS 1.2", c.MinVersion)
 	}
 }
